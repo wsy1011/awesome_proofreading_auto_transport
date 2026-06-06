@@ -82,10 +82,10 @@ Each record is designed for review work, not only glossary display. Entries incl
 Install the `proofread/` directory into the skills directory used by your agent platform, or load it directly from this repository if your platform supports project-local skills.
 
 ```bash
-/proofread path/to/document.docx --mode=medium --lang=en
-/proofread path/to/article.pdf --layout=double --mode=hard --lang=en
-/proofread path/to/policy_brief.md --mode=easy --lang=zh
-/proofread path/to/translated_article.docx --mode=medium --lang=bilingual
+/proofread path/to/document.docx --mode=medium --lang=en --report-lang=zh
+/proofread path/to/article.pdf --layout=double --mode=hard --lang=en --report-lang=en
+/proofread path/to/policy_brief.md --mode=easy --lang=zh --report-lang=zh
+/proofread path/to/translated_article.docx --mode=medium --lang=bilingual --report-lang=zh
 ```
 
 Language modes:
@@ -93,6 +93,17 @@ Language modes:
 - `--lang=en`: default mode for English journal manuscripts and reports.
 - `--lang=zh`: Chinese manuscripts, policy reports, and project documents.
 - `--lang=bilingual`: Chinese-English translation, bilingual terminology, and claim-strength consistency.
+
+Report language:
+
+- `--lang` describes the manuscript language.
+- `--report-lang=zh|en` describes the generated report language.
+- For Chinese-speaking authors reviewing English journal manuscripts, use `--lang=en --report-lang=zh`.
+- Existing JSON findings can be rendered as a UTF-8 Chinese report with:
+
+```bash
+python proofread/scripts/render_chinese_report.py output_document_proofread
+```
 
 Run modes:
 

@@ -30,26 +30,29 @@ All resources are relative to `{SKILL_DIR}`.
 | Base output schema | `references/skills/_base_output_format.md` | JSON output contract |
 | Knowledge bases | `references/knowledge_base/*.json` | Terms, units, indicators, methods, claim boundaries |
 | Knowledge lookup | `scripts/lookup_knowledge.py` (`lookup_term.py` compatible) | Term, abbreviation, unit, method, and claim-boundary query |
+| Chinese report renderer | `scripts/render_chinese_report.py` | Render saved JSON findings as UTF-8 Chinese Markdown/HTML |
 | HTML template | `assets/report_template.html` | Report rendering template |
 
 ## Usage
 
 ```bash
-/proofread <file_path> [--layout single|double] [--mode hard|medium|easy] [--lang en|zh|bilingual]
+/proofread <file_path> [--layout single|double] [--mode hard|medium|easy] [--lang en|zh|bilingual] [--report-lang zh|en]
 ```
 
 Examples:
 
 ```bash
-/proofread paper.docx --mode=medium --lang=en
-/proofread article.pdf --layout=double --mode=hard --lang=en
-/proofread policy_brief.md --mode=easy --lang=zh
-/proofread translated_article.docx --mode=medium --lang=bilingual
+/proofread paper.docx --mode=medium --lang=en --report-lang=zh
+/proofread article.pdf --layout=double --mode=hard --lang=en --report-lang=en
+/proofread policy_brief.md --mode=easy --lang=zh --report-lang=zh
+/proofread translated_article.docx --mode=medium --lang=bilingual --report-lang=zh
 ```
 
 If `--layout` is omitted for a PDF, ask whether the document is single-column or double-column.
 
 If `--lang` is omitted, default to `en` for journal manuscripts and technical papers. Use `zh` for Chinese-only reports and `bilingual` when the document contains parallel Chinese-English text or translation review is requested.
+
+`--lang` is the manuscript language, not the report language. Use `--report-lang=zh` when an English manuscript should produce a Chinese review report. If `--report-lang` is omitted, default to `zh` for Chinese-speaking local review contexts and `en` for English-only publishing workflows.
 
 ## The 10 Skills
 
@@ -139,7 +142,7 @@ Severity definitions:
 4. Each agent reads only the chunk and relevant auxiliary data.
 5. Each agent writes valid JSON under `output_{docname}/chunks/`.
 6. Merge chunk JSON files by skill into `output_{docname}/results/`.
-7. Generate the HTML report using `assets/report_template.html`.
+7. Generate the HTML report using `assets/report_template.html` or render saved JSON findings with `scripts/render_chinese_report.py` when `--report-lang=zh`.
 8. Report issue counts, severity counts, and final report path.
 
 ## Merge Compatibility
