@@ -1,130 +1,206 @@
-"""
-NHC临床医学术语快速查询工具。
-用法:
-  python lookup_term.py 心房钠尿肽          # 查询某术语是否为规范名/别名
-  python lookup_term.py 心房钠尿肽 --all    # 返回所有匹配（含模糊）
-  python lookup_term.py --chapter 心血管内科  # 列出某科室所有术语
-  python lookup_term.py --stats             # 输出统计信息
+"""Interdisciplinary knowledge-base lookup tool.
+
+Usage:
+  python lookup_term.py WTW --kb all
+  python lookup_term.py "well-to-wake" --kb domain_terms
+  python lookup_term.py --ambiguous ETS
+  python lookup_term.py --issue-pattern causal
+  python lookup_term.py --stats
 """
 
+from __future__ import annotations
+
+import argparse
 import json
 import sys
-import os
-import re
-
-_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-TERMS_FILE = os.path.join(_SCRIPT_DIR, "..", "references", "knowledge_base", "nhc_clinical_terms.json")
+from pathlib import Path
+from typing import Any
 
 
-def load_terms():
-    with open(TERMS_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+KB_DIR = SCRIPT_DIR.parent / "references" / "knowledge_base"
+
+KB_FILES = {
+    "abbreviations": "abbreviations.json",
+    "domain_terms": "domain_terms.json",
+    "transport_indicators": "transport_indicators.json",
+    "energy_indicators": "energy_indicators.json",
+    "economic_indicators": "economic_indicators.json",
+    "environment_indicators": "environment_indicators.json",
+    "policy_terms": "policy_terms.json",
+    "methods": "methods.json",
+    "units": "units_and_dimensions.json",
+    "claim_boundaries": "claim_boundaries.json",
+}
+
+SEARCH_FIELDS = (
+    "term",
+    "zh",
+    "abbr",
+    "full",
+    "indicator",
+    "method",
+    "unit",
+    "definition",
+    "pattern",
+    "issue_type",
+)
+
+LIST_FIELDS = (
+    "aliases",
+    "avoid",
+    "domains",
+    "possible_meanings",
+    "common_misuse",
+    "required_context",
+    "risky_words",
+    "safer_phrasing",
+    "allowed_when",
+    "red_flags",
+)
 
 
-def lookup(query, terms, find_all=False):
-    """Look up a term by Chinese name, English name, or alias."""
-    results = []
+def load_kb(name: str) -> list[dict[str, Any]]:
+    path = KB_DIR / KB_FILES[name]
+    with path.open("r", encoding="utf-8") as handle:
+        data = json.load(handle)
+    if not isinstance(data, list):
+        raise ValueError(f"{path} must contain a JSON array")
+    return data
 
-    # Exact match on standard_name
-    for t in terms:
-        if t["standard_name"] == query:
-            results.append(("exact_standard", t))
 
-    # Match on alias
-    for t in terms:
-        if query in t.get("aliases", []):
-            results.append(("alias", t))
+def selected_kbs(name: str) -> list[str]:
+    if name == "all":
+        return list(KB_FILES)
+    if name not in KB_FILES:
+        raise SystemExit(f"Unknown knowledge base: {name}")
+    return [name]
 
-    # Exact match on english name (case-insensitive)
+
+def text_values(record: dict[str, Any]) -> list[str]:
+    values: list[str] = []
+    for field in SEARCH_FIELDS:
+        value = record.get(field)
+        if value:
+            values.append(str(value))
+    for field in LIST_FIELDS:
+        value = record.get(field)
+        if isinstance(value, list):
+            values.extend(str(item) for item in value)
+    return values
+
+
+def matches(query: str, record: dict[str, Any], fuzzy: bool) -> bool:
     query_lower = query.lower()
-    for t in terms:
-        if t["english"].lower() == query_lower:
-            results.append(("exact_english", t))
-
-    if find_all:
-        # Fuzzy: standard_name contains query
-        for t in terms:
-            if query in t["standard_name"] and t["standard_name"] != query:
-                results.append(("fuzzy_standard", t))
-        # Fuzzy: english contains query
-        for t in terms:
-            if query_lower in t["english"].lower() and t["english"].lower() != query_lower:
-                results.append(("fuzzy_english", t))
-
-    return results
+    for value in text_values(record):
+        value_lower = value.lower()
+        if value_lower == query_lower:
+            return True
+        if fuzzy and query_lower in value_lower:
+            return True
+    return False
 
 
-def by_chapter(chapter_name, terms):
-    """Return all terms for a given chapter."""
-    return [t for t in terms if t.get("chapter") == chapter_name]
+def title_for(record: dict[str, Any]) -> str:
+    return str(
+        record.get("term")
+        or record.get("indicator")
+        or record.get("abbr")
+        or record.get("method")
+        or record.get("unit")
+        or record.get("issue_type")
+        or record.get("pattern")
+        or "record"
+    )
 
 
-def print_result(match_type, term):
-    label = {
-        "exact_standard": "✓ 规范名",
-        "alias": "→ 别名（规范名如下）",
-        "exact_english": "✓ 英文名匹配",
-        "fuzzy_standard": "~ 近似中文名",
-        "fuzzy_english": "~ 近似英文名",
-    }.get(match_type, "?")
+def print_record(kb_name: str, record: dict[str, Any]) -> None:
+    print(f"[{kb_name}] {title_for(record)}")
+    for key in (
+        "zh",
+        "full",
+        "domain",
+        "domains",
+        "category",
+        "unit",
+        "boundary",
+        "definition",
+        "notes",
+        "required_context",
+        "common_misuse",
+        "possible_meanings",
+        "issue_type",
+        "pattern",
+        "allowed_when",
+        "safer_phrasing",
+        "severity",
+    ):
+        if key in record and record[key] not in ("", [], None):
+            value = record[key]
+            if isinstance(value, list):
+                value = ", ".join(str(item) for item in value)
+            print(f"  {key}: {value}")
 
-    print(f"  [{label}] {term['standard_name']} / {term['english']}")
-    if term.get("aliases"):
-        print(f"    别名: {', '.join(term['aliases'])}")
-    print(f"    科室: {term.get('chapter', '?')} | 分类: {term.get('category', '?')}")
+
+def cmd_stats() -> None:
+    for name in KB_FILES:
+        data = load_kb(name)
+        print(f"{name}: {len(data)}")
 
 
-def main():
-    terms = load_terms()
+def cmd_lookup(query: str, kb_name: str, fuzzy: bool) -> int:
+    found = 0
+    for name in selected_kbs(kb_name):
+        for record in load_kb(name):
+            if matches(query, record, fuzzy=fuzzy):
+                print_record(name, record)
+                found += 1
+    if not found:
+        print(f"No match: {query}")
+        return 1
+    return 0
 
-    if len(sys.argv) < 2:
-        print("用法: python lookup_term.py <术语> [--all|--chapter <科室>|--stats]")
-        return
 
-    arg = sys.argv[1]
+def cmd_ambiguous(abbr: str) -> int:
+    query = abbr.lower()
+    for record in load_kb("abbreviations"):
+        if str(record.get("abbr", "")).lower() == query:
+            print_record("abbreviations", record)
+            print(f"  ambiguity: {str(bool(record.get('ambiguous'))).lower()}")
+            return 0
+    print(f"No abbreviation match: {abbr}")
+    return 1
 
-    if arg == "--stats":
-        chapters = {}
-        for t in terms:
-            ch = t.get("chapter", "未知")
-            chapters[ch] = chapters.get(ch, 0) + 1
-        print(f"总术语数: {len(terms)}")
-        print(f"有别名术语: {sum(1 for t in terms if t.get('aliases'))}")
-        print(f"科室数: {len(chapters)}")
-        print("\n各科室术语数:")
-        for ch, cnt in sorted(chapters.items(), key=lambda x: -x[1]):
-            print(f"  {ch}: {cnt}")
-        return
 
-    if arg == "--chapter":
-        if len(sys.argv) < 3:
-            print("请指定科室名称")
-            return
-        chapter_terms = by_chapter(sys.argv[2], terms)
-        print(f"{sys.argv[2]}: {len(chapter_terms)} 条术语")
-        for t in chapter_terms[:20]:
-            alias_str = f" [又称: {', '.join(t['aliases'])}]" if t.get("aliases") else ""
-            print(f"  {t['standard_name']} / {t['english']}{alias_str}")
-        if len(chapter_terms) > 20:
-            print(f"  ... 还有 {len(chapter_terms) - 20} 条")
-        return
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Lookup interdisciplinary proofreading knowledge bases.")
+    parser.add_argument("query", nargs="?", help="Term, abbreviation, unit, method, or issue pattern to search.")
+    parser.add_argument("--kb", default="all", help="Knowledge base name or 'all'.")
+    parser.add_argument("--all", action="store_true", help="Enable fuzzy substring matching.")
+    parser.add_argument("--stats", action="store_true", help="Print record counts by knowledge base.")
+    parser.add_argument("--ambiguous", metavar="ABBR", help="Inspect abbreviation ambiguity.")
+    parser.add_argument("--issue-pattern", metavar="QUERY", help="Search claim-boundary issue patterns.")
+    return parser
 
-    find_all_flag = "--all" in sys.argv
-    results = lookup(arg, terms, find_all=find_all_flag)
 
-    if not results:
-        print(f"未找到: {arg}")
-        print("（该术语不在卫健委《常用临床医学名词(2023版)》中）")
-        return
-
-    print(f"查询: {arg} ({len(results)} 条结果)")
-    seen = set()
-    for match_type, term in results:
-        key = term["standard_name"]
-        if key not in seen:
-            seen.add(key)
-            print_result(match_type, term)
+def main() -> int:
+    args = build_parser().parse_args()
+    if args.stats:
+        cmd_stats()
+        return 0
+    if args.ambiguous:
+        return cmd_ambiguous(args.ambiguous)
+    if args.issue_pattern:
+        return cmd_lookup(args.issue_pattern, "claim_boundaries", fuzzy=True)
+    if not args.query:
+        build_parser().print_help()
+        return 2
+    return cmd_lookup(args.query, args.kb, fuzzy=args.all or args.kb == "all")
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

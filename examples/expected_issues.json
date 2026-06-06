@@ -1,0 +1,82 @@
+[
+  {
+    "sample": "sample_transport_energy_policy_en.md",
+    "location": "P1",
+    "category": "research_logic",
+    "issue_type": "scope_overclaim",
+    "severity": "critical",
+    "reason": "A single-port, single-year AIS case cannot prove global port decarbonization."
+  },
+  {
+    "sample": "sample_transport_energy_policy_en.md",
+    "location": "P2",
+    "category": "emission_accounting",
+    "issue_type": "co2_co2e_confusion",
+    "severity": "critical",
+    "reason": "CO2 and CO2e are different accounting terms and require gas/GWP context."
+  },
+  {
+    "sample": "sample_transport_energy_policy_en.md",
+    "location": "P3",
+    "category": "emission_accounting",
+    "issue_type": "wtw_ttw_confusion",
+    "severity": "critical",
+    "reason": "Onboard combustion alone is tank-to-wake, not well-to-wake."
+  },
+  {
+    "sample": "sample_transport_energy_policy_en.md",
+    "location": "P4",
+    "category": "model_assumption",
+    "issue_type": "optimization_interpretation_error",
+    "severity": "major",
+    "reason": "An optimization solution under fixed assumptions does not prove real firm adoption."
+  },
+  {
+    "sample": "sample_transport_energy_policy_en.md",
+    "location": "P5",
+    "category": "economic_accounting",
+    "issue_type": "functional_unit_mismatch",
+    "severity": "major",
+    "reason": "USD/voyage, USD/tCO2e, and CAPEX are not directly comparable without normalization."
+  },
+  {
+    "sample": "sample_transport_energy_policy_en.md",
+    "location": "P6",
+    "category": "model_assumption",
+    "issue_type": "identification_gap",
+    "severity": "critical",
+    "reason": "DID requires a control group and identification assumptions such as parallel trends."
+  },
+  {
+    "sample": "sample_transport_energy_policy_en.md",
+    "location": "P7",
+    "category": "claim_boundary",
+    "issue_type": "policy_strength_mismatch",
+    "severity": "major",
+    "reason": "A one-port scenario does not support a universal immediate mandate."
+  },
+  {
+    "sample": "sample_bilingual_terms.md",
+    "location": "P1",
+    "category": "translation",
+    "issue_type": "term_error",
+    "severity": "major",
+    "reason": "Well-to-wake should be translated as 井到尾迹, not 箱到尾迹."
+  },
+  {
+    "sample": "sample_bilingual_terms.md",
+    "location": "P2",
+    "category": "terminology",
+    "issue_type": "abbreviation_ambiguous",
+    "severity": "major",
+    "reason": "ETS has different policy and shipping meanings and must be disambiguated."
+  },
+  {
+    "sample": "sample_bilingual_terms.md",
+    "location": "P3",
+    "category": "translation",
+    "issue_type": "term_error",
+    "severity": "major",
+    "reason": "Marginal abatement cost is 边际减排成本, not total abatement cost."
+  }
+]

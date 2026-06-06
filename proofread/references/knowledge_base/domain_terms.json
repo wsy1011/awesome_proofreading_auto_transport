@@ -1,0 +1,211 @@
+[
+  {
+    "term": "automatic identification system",
+    "zh": "船舶自动识别系统",
+    "domains": ["transport", "shipping", "maritime"],
+    "aliases": ["AIS", "Automatic Identification System"],
+    "avoid": ["satellite positioning data when AIS messages are meant"],
+    "definition": "A vessel tracking system that broadcasts vessel identity, position, speed, course, and voyage-related information.",
+    "usage_boundary": "AIS is observational traffic data; it does not by itself prove operator intent or cargo status.",
+    "common_misuse": ["Treating AIS position records as complete port-operation records.", "Inferring cargo load directly from AIS messages."],
+    "first_use_required": true
+  },
+  {
+    "term": "origin-destination matrix",
+    "zh": "起讫点矩阵",
+    "domains": ["transport", "economics"],
+    "aliases": ["OD matrix", "O-D matrix"],
+    "avoid": ["route matrix when only origins and destinations are represented"],
+    "definition": "A matrix representing flows between origin and destination zones or nodes.",
+    "usage_boundary": "OD flows do not specify route choice unless routes are separately assigned or observed.",
+    "common_misuse": ["Calling inferred OD demand an observed route flow."],
+    "first_use_required": true
+  },
+  {
+    "term": "twenty-foot equivalent unit",
+    "zh": "标准箱",
+    "domains": ["transport", "shipping", "logistics"],
+    "aliases": ["TEU"],
+    "avoid": ["tonne when container capacity rather than mass is intended"],
+    "definition": "A standardized unit for container capacity equal to one twenty-foot container.",
+    "usage_boundary": "TEU is a capacity/count unit, not a cargo mass unit without a conversion assumption.",
+    "common_misuse": ["Converting TEU to tonnes without stating load factor or commodity assumptions."],
+    "first_use_required": true
+  },
+  {
+    "term": "deadweight tonnage",
+    "zh": "载重吨",
+    "domains": ["transport", "shipping"],
+    "aliases": ["DWT", "deadweight"],
+    "avoid": ["gross tonnage when cargo-carrying capacity is intended"],
+    "definition": "Maximum weight a vessel can safely carry, including cargo, fuel, stores, ballast, and crew.",
+    "usage_boundary": "DWT is a vessel capacity measure and is not equal to actual cargo carried.",
+    "common_misuse": ["Using DWT as observed cargo tonnage."],
+    "first_use_required": true
+  },
+  {
+    "term": "gross tonnage",
+    "zh": "总吨",
+    "domains": ["transport", "shipping"],
+    "aliases": ["GT"],
+    "avoid": ["deadweight tonnage when internal volume is intended"],
+    "definition": "A dimensionless measure of a ship's internal volume under tonnage conventions.",
+    "usage_boundary": "GT is not a mass or cargo capacity unit.",
+    "common_misuse": ["Interpreting GT as tonnes of cargo or vessel weight."],
+    "first_use_required": true
+  },
+  {
+    "term": "vehicle kilometers traveled",
+    "zh": "车辆行驶公里",
+    "domains": ["transport"],
+    "aliases": ["VKT", "vehicle-km"],
+    "avoid": ["passenger-km when vehicle movement is intended"],
+    "definition": "Total distance traveled by vehicles over a period or network.",
+    "usage_boundary": "VKT differs from passenger-km and tonne-km because it does not include occupancy or load.",
+    "common_misuse": ["Comparing VKT directly with passenger-km without occupancy assumptions."],
+    "first_use_required": true
+  },
+  {
+    "term": "well-to-wake emissions",
+    "zh": "井到尾迹排放",
+    "domains": ["energy", "environment", "shipping"],
+    "aliases": ["WTW emissions", "WTW"],
+    "avoid": ["tank-to-wake emissions when upstream fuel or electricity production is included"],
+    "definition": "Lifecycle fuel-chain emissions from energy production through onboard use.",
+    "usage_boundary": "Must include upstream well-to-tank emissions and onboard tank-to-wake emissions.",
+    "common_misuse": ["Calling onboard combustion emissions WTW."],
+    "first_use_required": true
+  },
+  {
+    "term": "tank-to-wake emissions",
+    "zh": "箱到尾迹排放",
+    "domains": ["energy", "environment", "shipping"],
+    "aliases": ["TTW emissions", "TTW"],
+    "avoid": ["well-to-wake emissions when only onboard fuel use is counted"],
+    "definition": "Emissions from onboard energy conversion and fuel use.",
+    "usage_boundary": "Does not include upstream fuel production, transport, or electricity generation.",
+    "common_misuse": ["Using TTW results to claim lifecycle decarbonization."],
+    "first_use_required": true
+  },
+  {
+    "term": "shore power",
+    "zh": "岸电",
+    "domains": ["energy", "transport", "environment", "port"],
+    "aliases": ["cold ironing", "onshore power supply", "OPS"],
+    "avoid": ["zero-emission electricity unless grid or renewable supply is documented"],
+    "definition": "Electricity supplied from shore to a vessel while berthed, reducing onboard auxiliary engine use.",
+    "usage_boundary": "Emission effects depend on displaced fuel use and grid or electricity emission factors.",
+    "common_misuse": ["Describing shore power as zero-carbon without accounting for grid emissions."],
+    "first_use_required": true
+  },
+  {
+    "term": "carbon dioxide equivalent",
+    "zh": "二氧化碳当量",
+    "domains": ["environment", "energy"],
+    "aliases": ["CO2e", "CO2-eq", "CO2 equivalent"],
+    "avoid": ["CO2 when non-CO2 greenhouse gases are included"],
+    "definition": "Greenhouse gases converted to carbon dioxide equivalents using global warming potentials.",
+    "usage_boundary": "State included gases and the GWP time horizon or source.",
+    "common_misuse": ["Writing CO2e when only CO2 mass is calculated."],
+    "first_use_required": true
+  },
+  {
+    "term": "emission factor",
+    "zh": "排放因子",
+    "domains": ["environment", "energy"],
+    "aliases": ["emissions factor", "EF"],
+    "avoid": ["emission rate when the denominator differs"],
+    "definition": "A coefficient linking activity, fuel, or energy use to emissions.",
+    "usage_boundary": "Must state pollutant, unit, activity denominator, source, and system boundary.",
+    "common_misuse": ["Applying a fuel emission factor to electricity without grid conversion."],
+    "first_use_required": true
+  },
+  {
+    "term": "life cycle assessment",
+    "zh": "生命周期评价",
+    "domains": ["environment", "methods"],
+    "aliases": ["LCA"],
+    "avoid": ["carbon footprint when multiple impacts are assessed"],
+    "definition": "A method for assessing environmental impacts across a defined life cycle and functional unit.",
+    "usage_boundary": "Requires functional unit, system boundary, inventory assumptions, and impact method.",
+    "common_misuse": ["Comparing LCA results with different functional units."],
+    "first_use_required": true
+  },
+  {
+    "term": "net present value",
+    "zh": "净现值",
+    "domains": ["economics", "finance"],
+    "aliases": ["NPV"],
+    "avoid": ["annualized cost when discounted total value is intended"],
+    "definition": "Discounted benefits minus discounted costs over a project lifetime.",
+    "usage_boundary": "Requires discount rate, project lifetime, currency year, and sign convention.",
+    "common_misuse": ["Saying the lowest NPV is best without defining NPV as a cost."],
+    "first_use_required": true
+  },
+  {
+    "term": "marginal abatement cost",
+    "zh": "边际减排成本",
+    "domains": ["economics", "environment", "policy"],
+    "aliases": ["MAC", "abatement cost"],
+    "avoid": ["total cost when per-unit emission reduction is intended"],
+    "definition": "Incremental cost per unit of emission reduction relative to a baseline.",
+    "usage_boundary": "Requires baseline, pollutant or CO2e basis, unit, currency year, and sign convention.",
+    "common_misuse": ["Reporting MAC without the baseline emissions reduction."],
+    "first_use_required": true
+  },
+  {
+    "term": "emissions trading system",
+    "zh": "排放交易体系",
+    "domains": ["policy", "environment", "economics"],
+    "aliases": ["ETS", "cap-and-trade"],
+    "avoid": ["carbon tax when allowance trading is meant"],
+    "definition": "A market-based policy that caps emissions and allows regulated entities to trade allowances.",
+    "usage_boundary": "Specify covered sectors, cap, allowance allocation, compliance period, and price context.",
+    "common_misuse": ["Calling any carbon price an ETS."],
+    "first_use_required": true
+  },
+  {
+    "term": "policy instrument",
+    "zh": "政策工具",
+    "domains": ["policy"],
+    "aliases": ["policy measure", "policy mechanism"],
+    "avoid": ["policy shock when no causal identification design is used"],
+    "definition": "A regulation, subsidy, tax, standard, mandate, or market mechanism used to influence behavior.",
+    "usage_boundary": "Use policy shock only when timing and identification support causal analysis.",
+    "common_misuse": ["Treating a proposed scenario as an observed policy instrument."],
+    "first_use_required": false
+  },
+  {
+    "term": "modal shift",
+    "zh": "运输方式转移",
+    "domains": ["transport", "policy", "environment"],
+    "aliases": ["mode shift"],
+    "avoid": ["mode conversion when demand share is intended"],
+    "definition": "A change in demand or activity share across transport modes.",
+    "usage_boundary": "Emission or welfare effects require activity, load, energy, and emission assumptions.",
+    "common_misuse": ["Assuming modal shift automatically reduces emissions."],
+    "first_use_required": false
+  },
+  {
+    "term": "externality",
+    "zh": "外部性",
+    "domains": ["economics", "environment", "policy"],
+    "aliases": ["external cost", "external benefit"],
+    "avoid": ["private cost when social cost is intended"],
+    "definition": "A cost or benefit affecting parties outside the market transaction.",
+    "usage_boundary": "Requires clear distinction between private, social, and external costs.",
+    "common_misuse": ["Adding private costs and external costs without avoiding double counting."],
+    "first_use_required": false
+  },
+  {
+    "term": "system boundary",
+    "zh": "系统边界",
+    "domains": ["methods", "environment", "energy", "transport"],
+    "aliases": ["analysis boundary", "study boundary"],
+    "avoid": ["scope when boundary type is unspecified"],
+    "definition": "The processes, geography, time period, actors, and flows included in an analysis.",
+    "usage_boundary": "Boundary definitions must align with claims and accounting results.",
+    "common_misuse": ["Claiming lifecycle effects from an operational-boundary analysis."],
+    "first_use_required": false
+  }
+]

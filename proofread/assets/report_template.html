@@ -1,205 +1,116 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>校对报告 - {文档标题}</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: "SimSun", "宋体", serif; font-size: 14px; line-height: 1.8; background-color: #f5f5f5; }
-        .container { display: flex; min-height: 100vh; }
-        .content-area { flex: 1; padding: 30px 40px; background-color: #fff; margin: 20px; margin-right: 0; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: calc(100% - 400px); overflow-x: auto; }
-        .error-panel { width: 380px; background-color: #fff; padding: 20px; position: fixed; right: 0; top: 0; height: 100vh; box-shadow: -2px 0 10px rgba(0,0,0,0.1); overflow-y: auto; }
-        .error-panel h2 { color: #333; border-bottom: 2px solid #e74c3c; padding-bottom: 10px; margin-bottom: 20px; }
-        .error-item { background-color: #f9f9f9; border-left: 4px solid #e74c3c; padding: 15px; margin-bottom: 15px; border-radius: 0 5px 5px 0; cursor: pointer; }
-        .error-item.hidden { display: none; }
-        .error-item.active { background-color: #fff3cd; border-left-color: #f39c12; }
-        .error-type { display: inline-block; padding: 3px 10px; border-radius: 3px; font-size: 12px; font-weight: bold; margin-bottom: 8px; }
-        .error-type.terminology { background-color: #e74c3c; color: white; }
-        .error-type.typo { background-color: #3498db; color: white; }
-        .error-type.format { background-color: #9b59b6; color: white; }
-        .error-type.punctuation { background-color: #27ae60; color: white; }
-        .error-type.grammar { background-color: #e67e22; color: white; }
-        .error-type.translation { background-color: #1abc9c; color: white; }
-        .error-type.clinical_logic { background-color: #c0392b; color: white; }
-        .error-type.data_consistency { background-color: #8e44ad; color: white; }
-        .error-type.table { background-color: #2c3e50; color: white; }
-        .error-type.image { background-color: #7f8c8d; color: white; }
-        .error-type.reference { background-color: #d35400; color: white; }
-        .error-type.consistency { background-color: #16a085; color: white; }
-        .error-type.refinement { background-color: #8e44ad; color: white; }
-        .error-skill-tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; background-color: #ecf0f1; color: #555; margin-bottom: 6px; margin-right: 5px; }
-        .error-location { color: #666; font-size: 12px; margin-bottom: 8px; }
-        .error-original { color: #c0392b; text-decoration: line-through; display: block; margin-bottom: 5px; }
-        .error-suggestion { color: #27ae60; font-weight: bold; display: block; }
-        .error-reason { color: #666; font-size: 13px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ddd; }
-        h1 { color: #2c3e50; text-align: center; margin-bottom: 10px; font-size: 24px; }
-        .chapter-title { text-align: center; color: #34495e; font-size: 18px; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
-        .section { margin-bottom: 25px; }
-        .section-title { color: #2c3e50; font-size: 16px; font-weight: bold; margin-bottom: 15px; padding-bottom: 5px; border-bottom: 2px solid #3498db; }
-        .page-break { text-align: center; color: #999; margin: 30px 0; padding: 10px; border-top: 1px dashed #ddd; border-bottom: 1px dashed #ddd; }
-        p { text-indent: 2em; margin-bottom: 10px; text-align: justify; }
-        .error-mark { cursor: pointer; padding: 2px 4px; border-radius: 3px; transition: all 0.3s ease; position: relative; }
-        .error-mark:hover { transform: scale(1.02); }
-        .error-mark.terminology { background-color: #ffebee; border-bottom: 2px wavy #e74c3c; color: #c0392b; }
-        .error-mark.typo { background-color: #e3f2fd; border-bottom: 2px wavy #3498db; color: #2980b9; }
-        .error-mark.format { background-color: #f3e5f5; border-bottom: 2px wavy #9b59b6; color: #8e44ad; }
-        .error-mark.punctuation { background-color: #e8f5e9; border-bottom: 2px wavy #27ae60; color: #27ae60; }
-        .error-mark.grammar { background-color: #fff3e0; border-bottom: 2px wavy #e67e22; color: #d35400; }
-        .error-mark.translation { background-color: #e0f2f1; border-bottom: 2px wavy #1abc9c; color: #16a085; }
-        .error-mark.clinical_logic { background-color: #fbe9e7; border-bottom: 2px wavy #c0392b; color: #c0392b; }
-        .error-mark.data_consistency { background-color: #f3e5f5; border-bottom: 2px wavy #8e44ad; color: #8e44ad; }
-        .error-mark.table { background-color: #eceff1; border-bottom: 2px wavy #2c3e50; color: #2c3e50; }
-        .error-mark.image { background-color: #f5f5f5; border-bottom: 2px wavy #7f8c8d; color: #7f8c8d; }
-        .error-mark.reference { background-color: #fff3e0; border-bottom: 2px wavy #d35400; color: #d35400; }
-        .error-mark.consistency { background-color: #e0f2f1; border-bottom: 2px wavy #16a085; color: #16a085; }
-        .error-mark.refinement { background-color: #f3e5f5; border-bottom: 2px wavy #8e44ad; color: #8e44ad; }
-        .error-mark.active { box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.5); }
-        .content-area sup { font-size: 0.7em; vertical-align: super; color: #666; }
-        .legend { background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 15px; }
-        .legend-item { display: flex; align-items: center; font-size: 13px; }
-        .legend-color { width: 20px; height: 20px; margin-right: 8px; border-radius: 3px; }
-        .legend-color.terminology { background-color: #ffebee; border-bottom: 2px wavy #e74c3c; }
-        .legend-color.typo { background-color: #e3f2fd; border-bottom: 2px wavy #3498db; }
-        .legend-color.format { background-color: #f3e5f5; border-bottom: 2px wavy #9b59b6; }
-        .legend-color.punctuation { background-color: #e8f5e9; border-bottom: 2px wavy #27ae60; }
-        .legend-color.grammar { background-color: #fff3e0; border-bottom: 2px wavy #e67e22; }
-        .legend-color.translation { background-color: #e0f2f1; border-bottom: 2px wavy #1abc9c; }
-        .legend-color.clinical_logic { background-color: #fbe9e7; border-bottom: 2px wavy #c0392b; }
-        .legend-color.data_consistency { background-color: #f3e5f5; border-bottom: 2px wavy #8e44ad; }
-        .legend-color.table { background-color: #eceff1; border-bottom: 2px wavy #2c3e50; }
-        .legend-color.image { background-color: #f5f5f5; border-bottom: 2px wavy #7f8c8d; }
-        .legend-color.reference { background-color: #fff3e0; border-bottom: 2px wavy #d35400; }
-        .legend-color.consistency { background-color: #e0f2f1; border-bottom: 2px wavy #16a085; }
-        .legend-color.refinement { background-color: #f3e5f5; border-bottom: 2px wavy #8e44ad; }
-        .stats { background-color: #ecf0f1; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
-        .stats h3 { margin-bottom: 10px; color: #2c3e50; }
-        .stats-list { list-style: none; }
-        .stats-list li { padding: 5px 0; display: flex; justify-content: space-between; }
-        .stats-count { font-weight: bold; color: #e74c3c; }
-        .no-error { color: #666; }
-        /* 表格样式 */
-        .table-container { margin: 20px 0; overflow-x: auto; border: 1px solid #ddd; border-radius: 4px; }
-        .table-container .table-title { font-weight: bold; padding: 8px 12px; background-color: #f5f5f5; border-bottom: 1px solid #ddd; text-indent: 0; font-size: 14px; }
-        .table-container table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.6; }
-        .table-container th, .table-container td { border: 1px solid #ddd; padding: 5px 10px; text-align: left; vertical-align: top; }
-        .table-container th { background-color: #f0f0f0; font-weight: bold; }
-        .table-container td { text-indent: 0; }
-        .table-error-mark { outline: 2px solid #e74c3c; outline-offset: -1px; }
-        /* 图片样式 */
-        .image-container { margin: 20px 0; text-align: center; border: 1px solid #eee; border-radius: 4px; padding: 10px; background-color: #fafafa; }
-        .image-container img { max-width: 100%; height: auto; }
-        .image-container .image-caption { font-size: 13px; color: #555; margin-top: 8px; text-indent: 0; }
-        /* 章节标题 */
-        .chapter-heading { color: #1a1a2e; font-size: 22px; font-weight: bold; text-align: center; margin: 40px 0 25px; text-indent: 0; border-bottom: 3px solid #2c3e50; padding-bottom: 12px; }
-        .section-heading { color: #2c3e50; font-size: 17px; font-weight: bold; margin: 25px 0 12px; text-indent: 0; padding-left: 10px; border-left: 4px solid #3498db; }
-        .subsection-heading { color: #34495e; font-size: 15px; font-weight: bold; margin: 18px 0 10px; text-indent: 0; padding-left: 8px; border-left: 3px solid #95a5a6; }
-        .info-box { background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; padding: 12px 15px; margin: 15px 0; }
-        .info-box-title { font-weight: bold; margin-bottom: 8px; text-indent: 0; }
-        /* 列表项 */
-        p.list-item { text-indent: 0; padding-left: 2em; }
-        /* 图形内容样式 */
-        .graphic-container { margin: 20px 0; text-align: center; border: 1px solid #eee; border-radius: 4px; padding: 15px; background-color: #fafafa; }
-        .graphic-container img { max-width: 100%; height: auto; }
-        .mermaid { display: flex; justify-content: center; margin: 10px 0; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proofreading Report - {DOCUMENT_TITLE}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Microsoft YaHei", Arial, sans-serif; font-size: 14px; line-height: 1.75; background: #f4f6f8; color: #1f2933; }
+    .container { display: flex; min-height: 100vh; }
+    .content-area { flex: 1; max-width: calc(100% - 400px); margin: 20px 0 20px 20px; padding: 28px 36px; background: #fff; border-radius: 8px; overflow-x: auto; }
+    .error-panel { width: 380px; position: fixed; right: 0; top: 0; bottom: 0; overflow-y: auto; background: #fff; border-left: 1px solid #d9e2ec; padding: 20px; }
+    h1 { margin: 0 0 8px; text-align: center; font-size: 24px; }
+    .chapter-title { text-align: center; color: #52606d; margin-bottom: 24px; }
+    .stats, .legend { background: #f8fafc; border: 1px solid #e5eaf0; border-radius: 6px; padding: 14px; margin-bottom: 18px; }
+    .stats-list { list-style: none; padding: 0; margin: 0; }
+    .stats-list li { display: flex; justify-content: space-between; padding: 4px 0; }
+    .stats-count { font-weight: 700; color: #c2410c; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .legend-color { width: 18px; height: 18px; border-radius: 4px; }
+    p { margin: 0 0 10px; text-align: justify; }
+    .section { margin-bottom: 24px; }
+    .section-heading { font-weight: 700; border-left: 4px solid #2f80ed; padding-left: 10px; margin: 24px 0 12px; }
+    .error-mark { cursor: pointer; padding: 1px 4px; border-radius: 3px; }
+    .error-mark.active { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35); }
+    .error-item { border-left: 4px solid #d64545; background: #f8fafc; border-radius: 0 6px 6px 0; padding: 12px; margin-bottom: 12px; cursor: pointer; }
+    .error-item.active { background: #fff7ed; border-left-color: #f59e0b; }
+    .error-type, .error-skill-tag { display: inline-block; border-radius: 4px; padding: 2px 8px; font-size: 12px; font-weight: 700; margin: 0 6px 6px 0; }
+    .error-skill-tag { background: #e5eaf0; color: #334e68; }
+    .error-location { color: #627d98; font-size: 12px; margin-bottom: 6px; }
+    .error-original { color: #b42318; text-decoration: line-through; display: block; margin-bottom: 4px; }
+    .error-suggestion { color: #047857; font-weight: 700; display: block; }
+    .error-reason { color: #52606d; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; }
+    .table-container { margin: 18px 0; overflow-x: auto; border: 1px solid #d9e2ec; border-radius: 6px; }
+    .table-container table { width: 100%; border-collapse: collapse; }
+    .table-container th, .table-container td { border: 1px solid #d9e2ec; padding: 6px 10px; text-align: left; }
+    .image-container, .graphic-container { margin: 18px 0; text-align: center; border: 1px solid #e5eaf0; border-radius: 6px; padding: 12px; background: #f8fafc; }
+    .image-container img, .graphic-container img { max-width: 100%; height: auto; }
+
+    .language, .grammar { background: #fff7ed; border-bottom: 2px wavy #f97316; color: #9a3412; }
+    .terminology { background: #eef2ff; border-bottom: 2px wavy #6366f1; color: #3730a3; }
+    .research_logic { background: #fee2e2; border-bottom: 2px wavy #dc2626; color: #991b1b; }
+    .data_boundary { background: #fef3c7; border-bottom: 2px wavy #d97706; color: #92400e; }
+    .emission_accounting { background: #dcfce7; border-bottom: 2px wavy #16a34a; color: #166534; }
+    .economic_accounting { background: #e0f2fe; border-bottom: 2px wavy #0284c7; color: #075985; }
+    .model_assumption { background: #fae8ff; border-bottom: 2px wavy #a21caf; color: #86198f; }
+    .table { background: #e2e8f0; border-bottom: 2px wavy #475569; color: #334155; }
+    .figure_map { background: #f1f5f9; border-bottom: 2px wavy #64748b; color: #334155; }
+    .reference_source { background: #ffedd5; border-bottom: 2px wavy #ea580c; color: #9a3412; }
+    .translation { background: #ccfbf1; border-bottom: 2px wavy #0d9488; color: #115e59; }
+    .claim_boundary { background: #fce7f3; border-bottom: 2px wavy #db2777; color: #9d174d; }
+    .punctuation, .typo, .format, .consistency, .refinement, .reference, .image { background: #f1f5f9; border-bottom: 2px wavy #64748b; color: #334155; }
+
+    .error-type.language, .error-type.grammar { background: #f97316; color: white; border-bottom: 0; }
+    .error-type.terminology { background: #6366f1; color: white; border-bottom: 0; }
+    .error-type.research_logic { background: #dc2626; color: white; border-bottom: 0; }
+    .error-type.data_boundary { background: #d97706; color: white; border-bottom: 0; }
+    .error-type.emission_accounting { background: #16a34a; color: white; border-bottom: 0; }
+    .error-type.economic_accounting { background: #0284c7; color: white; border-bottom: 0; }
+    .error-type.model_assumption { background: #a21caf; color: white; border-bottom: 0; }
+    .error-type.table { background: #475569; color: white; border-bottom: 0; }
+    .error-type.figure_map { background: #64748b; color: white; border-bottom: 0; }
+    .error-type.reference_source { background: #ea580c; color: white; border-bottom: 0; }
+    .error-type.translation { background: #0d9488; color: white; border-bottom: 0; }
+    .error-type.claim_boundary { background: #db2777; color: white; border-bottom: 0; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="content-area">
-            <h1>校对报告</h1>
-            <div class="chapter-title">{文档标题}</div>
-
-            <div class="stats">
-                <h3>校对统计</h3>
-                <ul class="stats-list">
-                    {STATS_ITEMS}
-                </ul>
-            </div>
-
-            <div class="legend">
-                {LEGEND_ITEMS}
-            </div>
-
-            {SECTIONS}
-        </div>
-
-        <div class="error-panel">
-            <h2>错误详情</h2>
-            <p style="color: #666; margin-bottom: 15px;">点击文中标记的错误文字，在此处查看详细信息</p>
-
-            {ERROR_ITEMS}
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialize Mermaid
-            if (typeof mermaid !== 'undefined') {
-                mermaid.initialize({ startOnLoad: true, theme: 'default' });
-            }
-            // Render Markdown tables
-            if (typeof marked !== 'undefined') {
-                document.querySelectorAll('.md-table-src').forEach(function(ta) {
-                    var md = ta.value;
-                    var rendered = ta.nextElementSibling;
-                    if (rendered && rendered.classList.contains('md-table-rendered')) {
-                        rendered.innerHTML = marked.parse(md);
-                    }
-                    ta.remove();
-                });
-            }
-
-            // Error mark interactions
-            const errorMarks = document.querySelectorAll('.error-mark');
-            const errorItems = document.querySelectorAll('.error-item');
-
-            errorMarks.forEach(mark => {
-                mark.addEventListener('click', function() {
-                    const errorId = this.getAttribute('data-error');
-                    errorMarks.forEach(m => m.classList.remove('active'));
-                    errorItems.forEach(item => item.classList.remove('active'));
-                    this.classList.add('active');
-                    const targetItem = document.getElementById(errorId);
-                    if (targetItem) {
-                        targetItem.classList.add('active');
-                        targetItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
-                });
-            });
-
-            errorItems.forEach(item => {
-                item.addEventListener('click', function() {
-                    const errorId = this.id;
-                    errorMarks.forEach(m => m.classList.remove('active'));
-                    errorItems.forEach(i => i.classList.remove('active'));
-                    this.classList.add('active');
-                    const targetMark = document.querySelector('[data-error~="' + errorId + '"]');
-                    if (targetMark) {
-                        targetMark.classList.add('active');
-                        targetMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
-                });
-
-                item.addEventListener('mouseenter', function() {
-                    const errorId = this.id;
-                    const targetMark = document.querySelector('[data-error~="' + errorId + '"]');
-                    if (targetMark) {
-                        targetMark.style.backgroundColor = '#fff3cd';
-                    }
-                });
-
-                item.addEventListener('mouseleave', function() {
-                    const errorId = this.id;
-                    const targetMark = document.querySelector('[data-error~="' + errorId + '"]');
-                    if (targetMark && !targetMark.classList.contains('active')) {
-                        targetMark.style.backgroundColor = '';
-                    }
-                });
-            });
+  <div class="container">
+    <main class="content-area">
+      <h1>Proofreading Report</h1>
+      <div class="chapter-title">{DOCUMENT_TITLE}</div>
+      <section class="stats">
+        <h3>Issue Summary</h3>
+        <ul class="stats-list">{STATS_ITEMS}</ul>
+      </section>
+      <section class="legend">{LEGEND_ITEMS}</section>
+      {SECTIONS}
+    </main>
+    <aside class="error-panel">
+      <h2>Issue Details</h2>
+      <p style="color:#627d98;margin-bottom:14px;">Click a highlighted span in the document or an issue card to navigate between them.</p>
+      {ERROR_ITEMS}
+    </aside>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof mermaid !== 'undefined') mermaid.initialize({ startOnLoad: true, theme: 'default' });
+      if (typeof marked !== 'undefined') {
+        document.querySelectorAll('.md-table-src').forEach(function (ta) {
+          const rendered = ta.nextElementSibling;
+          if (rendered && rendered.classList.contains('md-table-rendered')) rendered.innerHTML = marked.parse(ta.value);
+          ta.remove();
         });
-    </script>
+      }
+      const marks = document.querySelectorAll('.error-mark');
+      const items = document.querySelectorAll('.error-item');
+      function activate(id) {
+        marks.forEach(m => m.classList.remove('active'));
+        items.forEach(i => i.classList.remove('active'));
+        document.querySelectorAll('[data-error~="' + id + '"]').forEach(m => m.classList.add('active'));
+        const item = document.getElementById(id);
+        if (item) {
+          item.classList.add('active');
+          item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+      marks.forEach(mark => mark.addEventListener('click', () => activate(mark.getAttribute('data-error').split(' ')[0])));
+      items.forEach(item => item.addEventListener('click', () => activate(item.id)));
+    });
+  </script>
 </body>
 </html>

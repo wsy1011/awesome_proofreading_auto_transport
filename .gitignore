@@ -7,6 +7,15 @@ output*/
 !output/_extract_pdf.py
 !output/_extract_pdf_double.py
 
+# External vocabulary source caches
+proofread/references/external_sources/raw/
+proofread/references/external_sources/pages/
+proofread/references/external_sources/*.generated.json
+
+# Legacy medical-source archive, not used by this fork
+proofread/scripts/archive/medical/
+proofread/references/knowledge_base/archive/medical/
+
 # Python
 __pycache__/
 *.pyc
